@@ -23,11 +23,12 @@ def build(output, wallpaper=None, motion='system'):
     font = 'data:font/ttf;base64,' + base64.b64encode((SOURCE / 'fonts/eva-heading.ttf').read_bytes()).decode('ascii')
     css = (SOURCE / 'theme.css').read_text('utf8').replace('__EVA_ART__', art).replace('__EVA_HEADER_FONT__', font)
     bundle = (SOURCE / 'theme.js').read_text('utf8').replace('__EVA_CONFIG__', json.dumps({'motion': motion, 'muted': True})).replace('__EVA_CSS__', json.dumps(css, ensure_ascii=True))
+    bundle = bundle.replace('__EVA_IMAGE_PREVIEW__', (SOURCE / 'image-preview.js').read_text('utf8').strip())
     output = Path(output)
     output.mkdir(parents=True, exist_ok=True)
     target = output / 'theme.bundle.js'
     target.write_text(bundle, encoding='utf8')
-    manifest = {'themeVersion': 'R7-installed-6', 'edition': 'public-theme-only', 'startupIncluded': False,
+    manifest = {'themeVersion': 'R7-installed-7', 'edition': 'public-theme-only', 'startupIncluded': False,
                 'wallpaper': 'user-supplied' if wallpaper else 'transparent',
                 'fontLicense': 'SIL OFL 1.1; native/runtime/fonts/OFL.txt',
                 'files': {target.name: {'bytes': target.stat().st_size, 'sha256': hashlib.sha256(target.read_bytes()).hexdigest()}}}

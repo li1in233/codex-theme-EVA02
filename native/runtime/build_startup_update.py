@@ -1,10 +1,10 @@
 from project_paths import ASSET_ROOT, MEDIA_ROOT, CACHE_ROOT, TEMP_ROOT, RELEASE_ROOT
-"""Package theme v6 with unchanged v10.10 startup media and rollback support."""
+"""Package theme v7 with unchanged v10.10 startup media and rollback support."""
 from pathlib import Path
 import hashlib,json,shutil,time,zipfile
 SOURCE=Path(__file__).resolve().parent
 RELEASE=RELEASE_ROOT
-NAME='CodexEVA-v10.11-update'
+NAME='CodexEVA-v10.12-update'
 WORK=CACHE_ROOT/('startup-update-'+time.strftime('%Y%m%d-%H%M%S'))/NAME
 WORK.mkdir(parents=True);RELEASE.mkdir(parents=True,exist_ok=True)
 payload=WORK/'payload';payload.mkdir()
@@ -15,9 +15,9 @@ shutil.copy2(SOURCE/'portable/README.zh-CN.txt',payload/'使用说明.txt')
 for name in ('Update.ps1','Update.cmd'):
     (WORK/name).write_text((SOURCE/'portable'/name).read_text('utf-8-sig'),encoding='utf-8-sig' if name.endswith('.ps1') else 'ascii',newline='\r\n')
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
-manifest={'version':'R7-S4-v10.11-crosspc','files':{p.name:{'bytes':p.stat().st_size,'sha256':sha(p)} for p in payload.iterdir()}}
+manifest={'version':'R7-S4-v10.12-crosspc','files':{p.name:{'bytes':p.stat().st_size,'sha256':sha(p)} for p in payload.iterdir()}}
 (WORK/'update-manifest.json').write_text(json.dumps(manifest,indent=2),encoding='utf-8')
-(WORK/'使用说明.txt').write_text('''Codex EVA v10.11 主题样式更新包（用于已安装的 v10.1 至 v10.11）
+(WORK/'使用说明.txt').write_text('''Codex EVA v10.12 主题样式更新包（用于已安装的 v10.1 至 v10.12）
 
 1. 将整个 ZIP 解压到普通文件夹。保留 payload 子目录，不要只复制 EXE。
 2. 正常退出 Codex，双击 Update.cmd。自动寻找 D:\\Apps\\CodexEVA 或 H:\\Apps\\CodexEVA。
@@ -45,9 +45,10 @@ manifest={'version':'R7-S4-v10.11-crosspc','files':{p.name:{'bytes':p.stat().st_
 右下角恢复阶段加权百分比；阶段内增长为估计，每次节奏不同，100%必须确认工作台可交互。
 交接继承进度。保留窗口化、圆角和已解决卡顿的原生播放器。
 旧素材会备份以便回滚；安装目录变小，但备份仍占空间，不会自动删除。
-本次新增R7-installed-6主题：顶部文字与按钮垂直居中，EVA 02使用嵌入字体并距首个按钮32px，窄窗自动隐藏。
+v10.11已有主题：顶部文字与按钮垂直居中，EVA 02使用嵌入字体并距首个按钮32px，窄窗自动隐藏。
 补齐菜单、搜索、附件、禁用、工具/审批语义色、代码、diff与右面板样式；不改变原有功能。
 EVA Heading为Noto Serif SC 900字重的精简静态子集，完整OFL许可与署名嵌入字体元数据。
+v10.12修复发送前附件被实色遮罩覆盖；允许的HTTPS远程图片支持缩略图、放大、缩放与Esc关闭。
 启动动画脚本、视频、音频、海报和EXE与v10.10校验值完全一致，本次不重编码。
 冷启动不再执行上次遗留的恢复命令，保留本次启动期间的新恢复请求。
 包含v10.2的慢启动等待、互斥锁恢复、宿主退出清理。窗口化、1.5秒同步及主题保留。

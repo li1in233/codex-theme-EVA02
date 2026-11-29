@@ -15,8 +15,8 @@ import zipfile
 SOURCE = Path(__file__).resolve().parent
 PROJECT = SOURCE.parents[1]
 TEMPLATES = SOURCE / 'portable'
-NAME = 'CodexEVA-v10.11-crosspc-win-x64'
-VERSION = 'R7-S4-v10.11-crosspc'
+NAME = 'CodexEVA-v10.12-crosspc-win-x64'
+VERSION = 'R7-S4-v10.12-crosspc'
 BASE_FILES = ('python.exe', 'pythonw.exe', 'python3.dll', 'python312.dll',
               'vcruntime140.dll', 'vcruntime140_1.dll', 'LICENSE.txt')
 EXCLUDED_STDLIB = {'site-packages', '__pycache__', 'test', 'tests', 'idlelib',
@@ -120,7 +120,7 @@ def build(build_root, release_root):
     manifest = {
         'version': VERSION, 'name': NAME, 'platform': 'windows-x64',
         'rendererVersion': current['version'], 'themeVersion': current['themeVersion'], 'minimumWindowsBuild': 19041,
-        'officialCodexRequired': True, 'testedCodexVersion': '26.1103.4239.0',
+        'officialCodexRequired': True, 'testedCodexVersion': '26.1120.6357.0',
         'independentRuntime': True, 'pythonVersion': sys.version.split()[0],
         'dependencies': versions, 'installedBytes': sum(v['bytes'] for k, v in entries.items() if k.startswith('payload/')),
         'files': entries,

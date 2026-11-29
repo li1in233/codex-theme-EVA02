@@ -1,6 +1,6 @@
 # 构建与运行边界
 
-只想安装使用时，请下载 [v10.11 Release](https://github.com/li1in233/codex-theme-EVA02/releases/tag/v10.11) 的完整包或更新包，按 [README 安装与使用说明](../README.md#下载安装包与使用)操作，无需配置下述开发环境。Release 包含第三方素材，授权边界见 [ASSETS.md](ASSETS.md)。以下是从源码构建的条件。
+只想安装使用时，请下载 [v10.12 Release](https://github.com/li1in233/codex-theme-EVA02/releases/tag/v10.12) 的完整包或更新包，按 [README 安装与使用说明](../README.md#下载安装包与使用)操作，无需配置下述开发环境。Release 包含第三方素材，授权边界见 [ASSETS.md](ASSETS.md)。以下是从源码构建的条件。
 
 ## 1. 公开主题预览
 
@@ -90,7 +90,7 @@ EVA1无损帧容器的开头为小端`<4sII`：魔数`EVA1`、48fps、1920帧；
 
 原生安装和启动会创建本机入口、连接本机renderer，并在EVA冷启动流程设置官方Codex深色偏好。`--restore`是项目的原版恢复路径；不应把它解释为撤销此前所有外观偏好。公开仓库保留portable安装模板；请先审阅目标目录和相应配置，再针对完整构建结果运行安装流程。
 
-已构建的完整媒体二进制发布在 [Releases](https://github.com/li1in233/codex-theme-EVA02/releases/tag/v10.11)。素材输入母版仍不随 Git 源码提供，因此下载 Release 不代表干净克隆能直接重建整套原生演出。第三方素材不适用 MIT；自行修改、重新打包或分发前，应核实素材与依赖的相应权限。
+已构建的完整媒体二进制发布在 [Releases](https://github.com/li1in233/codex-theme-EVA02/releases/tag/v10.12)。素材输入母版仍不随 Git 源码提供，因此下载 Release 不代表干净克隆能直接重建整套原生演出。第三方素材不适用 MIT；自行修改、重新打包或分发前，应核实素材与依赖的相应权限。
 
 ## 3. 宣传片后期源码
 
@@ -103,3 +103,9 @@ EVA1无损帧容器的开头为小端`<4sII`：魔数`EVA1`、48fps、1920帧；
 公开准备过程检查Python与JavaScript语法、无私有媒体的主题构建、哈希清单和合成预览交互。原个人工程的安装、升级及启动验收不等于公开版在新机器上的验收。未在另一台实体电脑上完整重建本仓库的原生媒体链。
 
 运行诊断工具后，输出可能包含本机路径和进程信息；只在自行审阅并脱敏后分享必要部分。请勿提交`.venv`、构建媒体、应用配置或真实会话。
+
+## 5. 图片预览回归检查（v10.12）
+
+公开主题构建仍仅需 Python 标准库。若要运行 `tests/test_image_preview.py`，开发环境需安装 Playwright 并有 Microsoft Edge；缺少 Playwright 时会跳过这 4 项浏览器检查。运行 `python -m unittest discover -s tests -v` 检查透明附件遮罩、允许的图片预览、禁止／未知策略不发请求，以及失败和复用占位清理。
+
+`native/runtime/image-preview.js` 只适配当前原生 React 图片占位，不替换原生上传图片查看器。远程资源仅接受客户端明确标记为 `allow` 的 HTTPS 来源；图片失效或策略不可识别时不会绕过。预览使用原生 modal dialog 处理焦点与 Esc。该版本本机验证基线为 Codex `26.1120.6357.0`，未在第二台实体电脑验证。

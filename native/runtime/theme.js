@@ -6,6 +6,7 @@
   style.textContent = __EVA_CSS__;
   document.documentElement.append(style);
   document.documentElement.dataset.evaTheme = 'r7';
+  const imagePreview = __EVA_IMAGE_PREVIEW__;
   const rowSelector = '[data-app-action-sidebar-thread-row]';
   const records = new Map(), headers = new Map(), wallpaperNodes = new Set();
   const wallpaperLayout=entries=>{
@@ -69,6 +70,7 @@
   }
   function refresh() {
     pending=false;if(destroyed)return;
+    imagePreview.refresh();
     document.querySelectorAll(rowSelector).forEach(row=>{
       const rec=decorate(row),active=selected(row);
       rec.host.toggleAttribute('selected',active);
@@ -114,7 +116,7 @@
     const note=document.createElement('p');const small=document.createElement('small');small.textContent='Ctrl + Alt + E 打开设置 · 冷启动播放片头 · Esc 跳过';note.append(small);shadow.append(note);document.body.append(panel);
   }
   const key=e=>{if(e.ctrlKey&&e.altKey&&e.code==='KeyE'){e.preventDefault();settings();}else if(e.key==='Escape'&&panel)settings();};document.addEventListener('keydown',key);
-  window.__evaTheme={version:'R7-installed-6',motion,settings,replay:()=>{for(const row of records.keys())if(selected(row))animate(row);},motionState:()=>[...records].filter(([row])=>selected(row)).map(([row,rec])=>({plate:getComputedStyle(rec.root.querySelector('.plate')).transform,lock:getComputedStyle(rec.root.querySelector('.lock')).transform,lamp:getComputedStyle(rec.root.querySelector('.lamp')).backgroundColor,animations:rec.animations.filter(a=>a.playState==='running').length})),state:()=>({version:'R7-installed-6',rows:records.size,selected:[...records.keys()].filter(selected).length,selections,motion:motion(),preference,style:style.isConnected}),
-    destroy(){destroyed=true;observer.disconnect();wallpaperObserver.disconnect();document.removeEventListener('click',click,true);document.removeEventListener('pointerover',hover,true);document.removeEventListener('pointerout',hover,true);document.removeEventListener('keydown',key);for(const rec of records.values()){rec.animations.forEach(a=>a.cancel());rec.host.remove();}for(const mark of headers.values())mark.remove();for(const node of wallpaperNodes){node.style.removeProperty('--eva-art-size');node.style.removeProperty('--eva-art-position');}panel?.remove();style.remove();delete document.documentElement.dataset.evaTheme;document.querySelectorAll('[data-eva-conversation]').forEach(e=>delete e.dataset.evaConversation);document.querySelectorAll('[data-eva-current-project]').forEach(e=>e.removeAttribute('data-eva-current-project'));delete window.__evaTheme;}};
+  window.__evaTheme={version:'R7-installed-7',motion,settings,replay:()=>{for(const row of records.keys())if(selected(row))animate(row);},motionState:()=>[...records].filter(([row])=>selected(row)).map(([row,rec])=>({plate:getComputedStyle(rec.root.querySelector('.plate')).transform,lock:getComputedStyle(rec.root.querySelector('.lock')).transform,lamp:getComputedStyle(rec.root.querySelector('.lamp')).backgroundColor,animations:rec.animations.filter(a=>a.playState==='running').length})),state:()=>({version:'R7-installed-7',rows:records.size,selected:[...records.keys()].filter(selected).length,selections,motion:motion(),preference,style:style.isConnected}),
+    destroy(){destroyed=true;observer.disconnect();wallpaperObserver.disconnect();imagePreview.destroy();document.removeEventListener('click',click,true);document.removeEventListener('pointerover',hover,true);document.removeEventListener('pointerout',hover,true);document.removeEventListener('keydown',key);for(const rec of records.values()){rec.animations.forEach(a=>a.cancel());rec.host.remove();}for(const mark of headers.values())mark.remove();for(const node of wallpaperNodes){node.style.removeProperty('--eva-art-size');node.style.removeProperty('--eva-art-position');}panel?.remove();style.remove();delete document.documentElement.dataset.evaTheme;document.querySelectorAll('[data-eva-conversation]').forEach(e=>delete e.dataset.evaConversation);document.querySelectorAll('[data-eva-current-project]').forEach(e=>e.removeAttribute('data-eva-current-project'));delete window.__evaTheme;}};
   refresh();
 })();

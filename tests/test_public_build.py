@@ -18,6 +18,7 @@ class PublicBuild(unittest.TestCase):
             text = target.read_text('utf8')
             self.assertNotIn('__EVA_CSS__', text)
             self.assertNotIn('__EVA_CONFIG__', text)
+            self.assertNotIn('__EVA_IMAGE_PREVIEW__', text)
             self.assertNotIn('__EVA_ART__', text)
             self.assertNotIn('__EVA_HEADER_FONT__', text)
             manifest = json.loads((Path(directory) / 'public-theme-manifest.json').read_text())

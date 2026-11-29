@@ -57,6 +57,7 @@ css=(SOURCE/'theme.css').read_text(encoding='utf8').replace('__EVA_ART__',art_ur
 css=css.replace('__EVA_HEADER_FONT__','data:font/ttf;base64,'+base64.b64encode((SOURCE/'fonts/eva-heading.ttf').read_bytes()).decode())
 
 theme=(SOURCE/'theme.js').read_text(encoding='utf8').replace('__EVA_CSS__',json.dumps(css)).replace('__EVA_CONFIG__',json.dumps(config))
+theme=theme.replace('__EVA_IMAGE_PREVIEW__',(SOURCE/'image-preview.js').read_text('utf8').strip())
 
 (OUT/'theme.bundle.js').write_text(theme,encoding='utf8')
 
@@ -125,7 +126,7 @@ subprocess.run([str(compiler),'/nologo','/target:winexe','/platform:x64','/win32
 runtime_assets={'theme.bundle.js','startup.bundle.js','startup-first-frame.jpg','startup-native.frames','startup-native.wav','startup-native-video.mp4','official-nishigori-asuka.png'}
 
 manifest={'version':'R7-S4-installed-10.10','motion':config,'nativePlayer':'windows-media-foundation; compact CPU recovery','nativeFps':48,'nativeSize':[1920,1080],'recoverySize':[960,540],'recoveryFps':24,'entryColor':'original; text edits only','progressSemantics':'stage-weighted estimate; 100 requires verified host readiness','artSource':'user-supplied; see assets/private/credits.json','attribution':'User-supplied assets retain their own terms; see credits.json and docs/ASSETS.md.','files':{p.name:{'bytes':p.stat().st_size,'sha256':hashlib.sha256(p.read_bytes()).hexdigest()} for p in OUT.iterdir() if p.is_file() and p.name in runtime_assets}}
-manifest['themeVersion']='R7-installed-6'
+manifest['themeVersion']='R7-installed-7'
 manifest['launcher']={'sourceSha256':hashlib.sha256((SOURCE/'Launcher.cs').read_bytes()).hexdigest(),
                       'manifestSha256':hashlib.sha256((SOURCE/'app.manifest').read_bytes()).hexdigest(),
                       'videoSourceSha256':hashlib.sha256((SOURCE/'NativeVideo.cs').read_bytes()).hexdigest(),

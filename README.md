@@ -8,7 +8,7 @@
 
 项目包含工作台主题、启动演出与原生启动器源码，以及安装、升级和资源构建工具。作者：**lilin.**
 
-> **下载与源码**：Windows 用户可从 [Releases 下载 v10.11 完整安装包或更新包](https://github.com/li1in233/codex-theme-EVA02/releases/tag/v10.11)，按下方[安装与使用说明](#下载安装包与使用)体验。Release 安装包包含第三方插画、影视剪辑、声音及合成语音；这些素材不属于 MIT 开源授权范围。Git 源码与浏览器预览不包含上述媒体。素材来源、授权边界与权利人联系渠道见[素材版权与免责声明](#素材版权与免责声明)。
+> **下载与源码**：Windows 用户可从 [Releases 下载 v10.12 完整安装包或更新包](https://github.com/li1in233/codex-theme-EVA02/releases/tag/v10.12)，按下方[安装与使用说明](#下载安装包与使用)体验。Release 安装包包含第三方插画、影视剪辑、声音及合成语音；这些素材不属于 MIT 开源授权范围。Git 源码与浏览器预览不包含上述媒体。素材来源、授权边界与权利人联系渠道见[素材版权与免责声明](#素材版权与免责声明)。
 
 ![不含第三方影视素材的公开主题预览](docs/images/preview.png)
 
@@ -23,6 +23,7 @@
 - **机库会话动效**：选中时底板升起、锁扣合拢、指示灯落定；悬浮只显露机械结构。
 - **完整阅读样式**：覆盖正文、引用、代码、diff、表格、链接、附件、工具执行、审批、菜单、搜索、禁用态与侧面板。
 - **保留原生功能**：围绕现有客户端增强外观，不替换真实会话、输入框、工具和审批流程。
+- **图片预览修复（v10.12）**：发送前附件缩略图恢复显示；客户端明确允许的 HTTPS 远程图片提供缩略图、点击放大、缩放、适应窗口与 `Esc` 关闭。
 - **动效偏好**：支持跟随系统、开启、关闭；使用 `Ctrl + Alt + E` 打开主题设置。
 
 ### S4 启动演出源码
@@ -35,7 +36,7 @@
 - 百分比是阶段加权估计，只有确认工作台可交互后才达到 100%。
 - 个人实装的正常原生播放为 **1920×1080 / 48fps**；透明蜂窝为 **1080p60**；解码失败有 **960×540 / 24fps** 的应急帧路径。
 
-Git 源码保留上述实现代码，不含影视和声音资源；[Release 安装包](https://github.com/li1in233/codex-theme-EVA02/releases/tag/v10.11)包含已构建的启动演出与素材。
+Git 源码保留上述实现代码，不含影视和声音资源；[Release 安装包](https://github.com/li1in233/codex-theme-EVA02/releases/tag/v10.12)包含已构建的启动演出与素材。
 
 ### 原生启动与维护
 
@@ -71,18 +72,18 @@ Git 源码保留上述实现代码，不含影视和声音资源；[Release 安�
 
 - **Windows 10（build 19041 或更高）/ Windows 11，x64**；当前安装包不支持 ARM64、macOS 或 Linux。
 - 先为当前 Windows 用户安装官方 **Codex 桌面客户端**，正常打开并完成登录。这个主题附加包不包含官方客户端，也不提供账号、模型访问权限或订阅。
-- 当前个人验证基线为 **Codex `26.1103.4239.0`**；其他客户端版本可能需要适配，安装成功不等于所有版本都兼容。
+- 当前个人验证基线为 **Codex `26.1120.6357.0`**；其他客户端版本可能需要适配，安装成功不等于所有版本都兼容。
 - 完整包自带独立 Python、Playwright 与 Node 运行时，**无需另装 Python、Node、开发环境或字体**。原生视频播放需要系统可用的 Windows Media Foundation。
 - 下载并完整解压 ZIP，保留目录结构。完整包约 **274.19 MB**，解压约 **378.43 MB**，安装主体约 **378.24 MB**；目标盘建议至少预留 **2 GiB** 空间，并为更新备份留出余量。安装器会检查约三倍安装体积的空闲空间。
 
 ### 下载哪个文件
 
-在 [v10.11 Release 的 Assets 区域](https://github.com/li1in233/codex-theme-EVA02/releases/tag/v10.11)下载：
+在 [v10.12 Release 的 Assets 区域](https://github.com/li1in233/codex-theme-EVA02/releases/tag/v10.12)下载：
 
 | 文件 | 用途 |
 | --- | --- |
-| `CodexEVA-v10.11-crosspc-win-x64.zip` | **首次安装、更换电脑或没有现有 EVA 安装时选这个**；包含独立运行时、主题、启动演出及素材 |
-| `CodexEVA-v10.11-update.zip` | 已安装 **v10.1–v10.11** 的原生 EVA 项目使用；约 224.64 MB，不适合首次安装 |
+| `CodexEVA-v10.12-crosspc-win-x64.zip` | **首次安装、更换电脑或没有现有 EVA 安装时选这个**；包含独立运行时、主题、启动演出及素材 |
+| `CodexEVA-v10.12-update.zip` | 已安装 **v10.1–v10.12** 的原生 EVA 项目使用；约 224.64 MB，不适合首次安装 |
 | `SHA256SUMS.txt` | 两个 ZIP 的 SHA-256 校验值 |
 
 完整包与更新包按需选一个即可。GitHub 自动生成的 `Source code (zip)` / `Source code (tar.gz)` 是源码，不能替代安装包。
@@ -90,7 +91,7 @@ Git 源码保留上述实现代码，不含影视和声音资源；[Release 安�
 可用 PowerShell 核对下载文件，与 `SHA256SUMS.txt` 中对应的完整哈希比较：
 
 ```powershell
-Get-FileHash -Algorithm SHA256 -LiteralPath ".\CodexEVA-v10.11-crosspc-win-x64.zip"
+Get-FileHash -Algorithm SHA256 -LiteralPath ".\CodexEVA-v10.12-crosspc-win-x64.zip"
 ```
 
 ### 首次安装
@@ -115,9 +116,11 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Install.ps1 -TargetDir
 - EVA 冷启动会将官方 Codex 的 `desktop.appearanceTheme` 设为深色，这项偏好会保留。恢复原版后可在官方外观设置中改回。
 - 账号登录、模型、会话、工具及审批仍由官方客户端提供；本项目不提供额外模型服务。
 
+远程图片仍受来源网站可用性影响。无法加载时可打开原始链接；客户端禁止或策略未知的图片保留原生行为。兼容模块依赖当前客户端媒体占位结构，后续客户端更新可能需要适配。
+
 ### 已有版本升级
 
-1. 确认已安装 v10.1–v10.11，下载更新包并解压到**单独的普通文件夹**，保留 `payload` 子目录。
+1. 确认已安装 v10.1–v10.12，下载更新包并解压到**单独的普通文件夹**，保留 `payload` 子目录。
 2. 正常退出 Codex，再双击 **`Update.cmd`**；默认查找 `D:\Apps\CodexEVA`、`H:\Apps\CodexEVA` 的已安装项目。
 3. 自定义路径用 `Update.cmd -TargetDirectory "你的实际安装目录"`；仅校验用 `Update.cmd -CheckOnly`。目标应是实际安装目录，不能指向先前的安装包解压目录。
 4. 更新器检查安装文件，先备份，失败时回滚。成功后仍从原来的 Codex EVA 入口启动。备份默认放在 `H:\Archives\CodexEVA\updates`，没有 H 盘时放在安装目录的 `backups`。
@@ -174,6 +177,7 @@ python -m unittest discover -s tests -v
 | 人物或其他背景图 | `tools/build_theme.py --wallpaper` | 使用自己的 PNG/JPEG/WebP；生成文件默认被 Git 忽略 |
 | EVA 02 标识与装饰字体 | `theme.js`、`fonts/`、`build_heading_font.py` | 改文字时同步字体子集和布局；保留 OFL 许可 |
 | 升降、锁扣、指示灯与选择节奏 | `native/runtime/theme.js` | 调整动画，验证快速切换、减少动态效果和原生点击范围 |
+| 远程图片兼容与预览控件 | `native/runtime/image-preview.js` | 修改后验证加载失败、原生策略、缩放、键盘操作及清理行为 |
 | 管面、等待游离、粒子及同步 | `tube-loop.js`、`startup.js`、基础 `s4.js` | 需要同步构建相关程序画布、视频与应急素材 |
 | 原生视频与透明蜂窝 | 本地私有素材目录、`build_native_*.py`、`build_hex_video.py` | 自备可使用素材；蜂窝保持透明通道及交接时钟 |
 | 启动语音、提示音、默认声音行为 | 本地 `assets.js`、`startup.js`、`build_startup_audio.py` | 同时调整网页调度和原生混音；不会因为覆盖一个同名文件就自动生效 |
@@ -195,16 +199,16 @@ preview/                 合成工作台预览
 promo/                   宣传片后期源码，不含录屏、音乐或会话数据
 assets/                  素材准备说明；private/ 被 Git 忽略
 docs/                    构建、素材来源与免责声明
-tests/                   公开构建检查
+tests/                   公开构建与图片预览回归检查
 ```
 
 ## 版本与兼容性
 
-源码来自个人实装 **v10.11**：工作台 **R7-installed-6**，启动 **S4-C3-1.5s-installed-10.10**。这些是不同组件的版本号。宣传片显示的 **v1.0.0** 是展示编号。
+源码来自个人实装 **v10.12**：工作台 **R7-installed-7**，启动 **S4-C3-1.5s-installed-10.10**。这些是不同组件的版本号。宣传片显示的 **v1.0.0** 是展示编号。
 
-原生实现的个人验证基线为 **Windows x64 + Codex `26.1103.4239.0`**。公开版重新整理了资源路径、预览入口与发布边界；个人实装的验收记录不能替代公开版在其他客户端或其他电脑上的验证。
+原生实现的个人验证基线为 **Windows x64 + Codex `26.1120.6357.0`**。公开版重新整理了资源路径、预览入口与发布边界；个人实装的验收记录不能替代公开版在其他客户端或其他电脑上的验证。
 
-浏览器主题构建、JavaScript语法和预览交互在公开准备过程中检查。[Releases](https://github.com/li1in233/codex-theme-EVA02/releases/tag/v10.11)提供已构建的完整包与更新包；未在第二台实体电脑验收，不同客户端版本、多显示器与 DPI 切换不作兼容保证。
+v10.12 已在本机 Codex `26.1120.6357.0` 验证发送前附件与远程图片预览；6 项构建和浏览器回归检查通过。[Releases](https://github.com/li1in233/codex-theme-EVA02/releases/tag/v10.12)提供已构建的完整包与更新包；未在第二台实体电脑验收，不同客户端版本、多显示器与 DPI 切换不作兼容保证。
 
 ## 素材版权与免责声明
 
