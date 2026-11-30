@@ -15,8 +15,8 @@ import zipfile
 SOURCE = Path(__file__).resolve().parent
 PROJECT = SOURCE.parents[1]
 TEMPLATES = SOURCE / 'portable'
-NAME = 'CodexEVA-v10.12-crosspc-win-x64'
-VERSION = 'R7-S4-v10.12-crosspc'
+NAME = 'CodexEVA-v10.13-crosspc-win-x64'
+VERSION = 'R7-S4-v10.13-crosspc'
 BASE_FILES = ('python.exe', 'pythonw.exe', 'python3.dll', 'python312.dll',
               'vcruntime140.dll', 'vcruntime140_1.dll', 'LICENSE.txt')
 EXCLUDED_STDLIB = {'site-packages', '__pycache__', 'test', 'tests', 'idlelib',

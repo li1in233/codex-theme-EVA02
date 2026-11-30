@@ -19,7 +19,7 @@ while ($cursor) {
 $installationPath = Join-Path $target 'installation.json'
 $installation = Get-Content -LiteralPath $installationPath -Raw -Encoding UTF8 | ConvertFrom-Json
 $oldManifest = Get-Content -LiteralPath (Join-Path $target 'manifest.json') -Raw -Encoding UTF8 | ConvertFrom-Json
-if ($oldManifest.version -notin @('R7-S4-installed-10.1', 'R7-S4-installed-10.2', 'R7-S4-installed-10.3', 'R7-S4-installed-10.4', 'R7-S4-installed-10.5', 'R7-S4-installed-10.6', 'R7-S4-installed-10.7', 'R7-S4-installed-10.8', 'R7-S4-installed-10.9', 'R7-S4-installed-10.10', 'R7-S4-installed-10.11', 'R7-S4-installed-10.12')) { throw 'This update supports v10.1 through v10.12 installations. Use the complete v10.12 package for older versions.' }
+if ($oldManifest.version -notin @('R7-S4-installed-10.1', 'R7-S4-installed-10.2', 'R7-S4-installed-10.3', 'R7-S4-installed-10.4', 'R7-S4-installed-10.5', 'R7-S4-installed-10.6', 'R7-S4-installed-10.7', 'R7-S4-installed-10.8', 'R7-S4-installed-10.9', 'R7-S4-installed-10.10', 'R7-S4-installed-10.11', 'R7-S4-installed-10.12', 'R7-S4-installed-10.13')) { throw 'This update supports v10.1 through v10.13 installations. Use the complete v10.13 package for older versions.' }
 $patch = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'update-manifest.json') -Raw -Encoding UTF8 | ConvertFrom-Json
 $allowed = @('CodexEVA.exe', 'loader.py', 'manifest.json', 'theme.bundle.js', 'Collect-Diagnostics.ps1', 'Collect-Diagnostics.cmd', 'startup.bundle.js', 'startup-native-video.mp4', 'startup-native.wav', 'startup-first-frame.jpg', 'startup-native.frames', '使用说明.txt')
 if (@($patch.files.PSObject.Properties).Count -ne $allowed.Count) { throw 'Incomplete update manifest.' }
@@ -40,7 +40,7 @@ foreach ($item in $newManifest.files.PSObject.Properties) {
     }
     $asset = Get-Item -LiteralPath $assetPath
     $expected = if ($item.Name -in $allowed) { $oldManifest.files.($item.Name) } else { $item.Value }
-    if (($asset.Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0 -or $asset.Length -ne $expected.bytes -or (Get-FileHash -LiteralPath $asset.FullName -Algorithm SHA256).Hash -ne $expected.sha256) { throw "Installed asset mismatch: $($item.Name). Use the complete v10.12 package in an empty folder." }
+    if (($asset.Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0 -or $asset.Length -ne $expected.bytes -or (Get-FileHash -LiteralPath $asset.FullName -Algorithm SHA256).Hash -ne $expected.sha256) { throw "Installed asset mismatch: $($item.Name). Use the complete v10.13 package in an empty folder." }
 }
 $updateBytes = [long]0
 foreach ($item in $patch.files.PSObject.Properties) { $updateBytes += [long]$item.Value.bytes }
@@ -67,7 +67,7 @@ foreach ($name in $names) {
     }
 }
 if ($CheckOnly) { [ordered]@{ passed=$true; target=$target; version=$patch.version; checkOnly=$true } | ConvertTo-Json; exit 0 }
-$backup = Join-Path $backupRoot ('before-v10.12-' + (Get-Date -Format 'yyyyMMdd-HHmmss') + '-' + [Guid]::NewGuid().ToString('N').Substring(0,6))
+$backup = Join-Path $backupRoot ('before-v10.13-' + (Get-Date -Format 'yyyyMMdd-HHmmss') + '-' + [Guid]::NewGuid().ToString('N').Substring(0,6))
 New-Item -ItemType Directory -Path $backup -Force | Out-Null
 $present = @{}
 foreach ($name in $names) {

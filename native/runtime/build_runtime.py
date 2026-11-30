@@ -126,7 +126,7 @@ subprocess.run([str(compiler),'/nologo','/target:winexe','/platform:x64','/win32
 runtime_assets={'theme.bundle.js','startup.bundle.js','startup-first-frame.jpg','startup-native.frames','startup-native.wav','startup-native-video.mp4','official-nishigori-asuka.png'}
 
 manifest={'version':'R7-S4-installed-10.10','motion':config,'nativePlayer':'windows-media-foundation; compact CPU recovery','nativeFps':48,'nativeSize':[1920,1080],'recoverySize':[960,540],'recoveryFps':24,'entryColor':'original; text edits only','progressSemantics':'stage-weighted estimate; 100 requires verified host readiness','artSource':'user-supplied; see assets/private/credits.json','attribution':'User-supplied assets retain their own terms; see credits.json and docs/ASSETS.md.','files':{p.name:{'bytes':p.stat().st_size,'sha256':hashlib.sha256(p.read_bytes()).hexdigest()} for p in OUT.iterdir() if p.is_file() and p.name in runtime_assets}}
-manifest['themeVersion']='R7-installed-7'
+manifest['themeVersion']='R7-installed-8'
 manifest['launcher']={'sourceSha256':hashlib.sha256((SOURCE/'Launcher.cs').read_bytes()).hexdigest(),
                       'manifestSha256':hashlib.sha256((SOURCE/'app.manifest').read_bytes()).hexdigest(),
                       'videoSourceSha256':hashlib.sha256((SOURCE/'NativeVideo.cs').read_bytes()).hexdigest(),

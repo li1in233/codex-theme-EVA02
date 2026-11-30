@@ -7,6 +7,70 @@
   document.documentElement.append(style);
   document.documentElement.dataset.evaTheme = 'r7';
   const imagePreview = __EVA_IMAGE_PREVIEW__;
+  const fileIcons = new Map();
+  const fileCards = new Map();
+  const fileButton = '.composer-attachment-surface > button.composer-attachment-surface[aria-label]';
+  function removeFileIcons(card) {
+    for (const [host, icon] of card.icons) {
+      icon.remove();
+      host.removeAttribute('data-eva-file-icon-ready');
+    }
+  }
+  function refreshFileIcons() {
+    for (const [button, card] of fileCards) {
+      if (!button.isConnected || !button.matches(fileButton) || button.getAttribute('aria-label') !== card.name) {
+        removeFileIcons(card);
+        fileCards.delete(button);
+      }
+    }
+    for (const button of document.querySelectorAll(fileButton)) {
+      const surface = button.parentElement;
+      const name = button.getAttribute('aria-label');
+      if (!fileCards.has(button)) {
+        const extension = name.match(/[^\/\\]\.([a-z0-9_-]{1,24})$/i)?.[1].toLowerCase() ?? '';
+        fileCards.set(button, {name, extension, icons: new Map()});
+      }
+      const card = fileCards.get(button);
+      const src = fileIcons.get(card.extension);
+      if (!src) continue;
+      const hosts = new Map([
+        [surface.querySelector('[data-attachment-thumbnail-state=fallback]'), 'thumbnail'],
+        [surface.querySelector('.truncate')?.parentElement, 'label'],
+      ]);
+      for (const [host, icon] of card.icons) {
+        if (hosts.has(host) && icon.isConnected && host.querySelector(':scope > svg')) continue;
+        host.removeAttribute('data-eva-file-icon-ready');
+        icon.remove();
+        card.icons.delete(host);
+      }
+      for (const [host, kind] of hosts) {
+        if (!host?.querySelector(':scope > svg') || card.icons.has(host)) continue;
+        const icon = document.createElement('img');
+        icon.alt = '';
+        icon.dataset.evaFileIcon = kind;
+        icon.addEventListener('load', () => {
+          if (icon.isConnected) host.dataset.evaFileIconReady = '';
+        }, {once:true});
+        icon.src = src;
+        card.icons.set(host, icon);
+        host.prepend(icon);
+      }
+    }
+  }
+  function resolveFileIcons(icons) {
+    if (!icons) return [...new Set([...fileCards.values()].map(card => card.extension))]
+      .filter(extension => !fileIcons.has(extension)).slice(0, 16);
+    const active = new Set([...fileCards.values()].map(card => card.extension));
+    for (const [extension, src] of Object.entries(icons)) {
+      if (active.has(extension)) fileIcons.set(extension,
+        typeof src === 'string' && /^data:image\/png;base64,[a-z0-9+/=]+$/i.test(src) && src.length < 12000 ? src : null);
+    }
+    for (const extension of fileIcons.keys()) {
+      if (fileIcons.size <= 128) break;
+      if (!active.has(extension)) fileIcons.delete(extension);
+    }
+    refreshFileIcons();
+  }
   const rowSelector = '[data-app-action-sidebar-thread-row]';
   const records = new Map(), headers = new Map(), wallpaperNodes = new Set();
   const wallpaperLayout=entries=>{
@@ -71,6 +135,7 @@
   function refresh() {
     pending=false;if(destroyed)return;
     imagePreview.refresh();
+    refreshFileIcons();
     document.querySelectorAll(rowSelector).forEach(row=>{
       const rec=decorate(row),active=selected(row);
       rec.host.toggleAttribute('selected',active);
@@ -94,7 +159,7 @@
   }
   const schedule=()=>{if(!pending){pending=true;requestAnimationFrame(refresh);}};
   const observer=new MutationObserver(schedule);
-  observer.observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['data-app-action-sidebar-thread-active','data-app-action-sidebar-thread-selected']});
+  observer.observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['data-app-action-sidebar-thread-active','data-app-action-sidebar-thread-selected','data-attachment-thumbnail-state','aria-label']});
   const click=e=>{const row=e.target.closest?.(rowSelector);if(row){setTimeout(()=>{if(selected(row))animate(row)},0);}};
   const hover=e=>{const row=e.target.closest?.(rowSelector);if(row)decorate(row).host.toggleAttribute('hover',e.type==='pointerover');};
   document.addEventListener('click',click,true);
@@ -116,7 +181,7 @@
     const note=document.createElement('p');const small=document.createElement('small');small.textContent='Ctrl + Alt + E 打开设置 · 冷启动播放片头 · Esc 跳过';note.append(small);shadow.append(note);document.body.append(panel);
   }
   const key=e=>{if(e.ctrlKey&&e.altKey&&e.code==='KeyE'){e.preventDefault();settings();}else if(e.key==='Escape'&&panel)settings();};document.addEventListener('keydown',key);
-  window.__evaTheme={version:'R7-installed-7',motion,settings,replay:()=>{for(const row of records.keys())if(selected(row))animate(row);},motionState:()=>[...records].filter(([row])=>selected(row)).map(([row,rec])=>({plate:getComputedStyle(rec.root.querySelector('.plate')).transform,lock:getComputedStyle(rec.root.querySelector('.lock')).transform,lamp:getComputedStyle(rec.root.querySelector('.lamp')).backgroundColor,animations:rec.animations.filter(a=>a.playState==='running').length})),state:()=>({version:'R7-installed-7',rows:records.size,selected:[...records.keys()].filter(selected).length,selections,motion:motion(),preference,style:style.isConnected}),
-    destroy(){destroyed=true;observer.disconnect();wallpaperObserver.disconnect();imagePreview.destroy();document.removeEventListener('click',click,true);document.removeEventListener('pointerover',hover,true);document.removeEventListener('pointerout',hover,true);document.removeEventListener('keydown',key);for(const rec of records.values()){rec.animations.forEach(a=>a.cancel());rec.host.remove();}for(const mark of headers.values())mark.remove();for(const node of wallpaperNodes){node.style.removeProperty('--eva-art-size');node.style.removeProperty('--eva-art-position');}panel?.remove();style.remove();delete document.documentElement.dataset.evaTheme;document.querySelectorAll('[data-eva-conversation]').forEach(e=>delete e.dataset.evaConversation);document.querySelectorAll('[data-eva-current-project]').forEach(e=>e.removeAttribute('data-eva-current-project'));delete window.__evaTheme;}};
+  window.__evaTheme={version:'R7-installed-8',motion,settings,fileIcons:resolveFileIcons,replay:()=>{for(const row of records.keys())if(selected(row))animate(row);},motionState:()=>[...records].filter(([row])=>selected(row)).map(([row,rec])=>({plate:getComputedStyle(rec.root.querySelector('.plate')).transform,lock:getComputedStyle(rec.root.querySelector('.lock')).transform,lamp:getComputedStyle(rec.root.querySelector('.lamp')).backgroundColor,animations:rec.animations.filter(a=>a.playState==='running').length})),state:()=>({version:'R7-installed-8',rows:records.size,selected:[...records.keys()].filter(selected).length,selections,motion:motion(),preference,style:style.isConnected}),
+    destroy(){destroyed=true;observer.disconnect();wallpaperObserver.disconnect();imagePreview.destroy();for(const card of fileCards.values())removeFileIcons(card);fileCards.clear();document.removeEventListener('click',click,true);document.removeEventListener('pointerover',hover,true);document.removeEventListener('pointerout',hover,true);document.removeEventListener('keydown',key);for(const rec of records.values()){rec.animations.forEach(a=>a.cancel());rec.host.remove();}for(const mark of headers.values())mark.remove();for(const node of wallpaperNodes){node.style.removeProperty('--eva-art-size');node.style.removeProperty('--eva-art-position');}panel?.remove();style.remove();delete document.documentElement.dataset.evaTheme;document.querySelectorAll('[data-eva-conversation]').forEach(e=>delete e.dataset.evaConversation);document.querySelectorAll('[data-eva-current-project]').forEach(e=>e.removeAttribute('data-eva-current-project'));delete window.__evaTheme;}};
   refresh();
 })();

@@ -28,7 +28,7 @@ def build(output, wallpaper=None, motion='system'):
     output.mkdir(parents=True, exist_ok=True)
     target = output / 'theme.bundle.js'
     target.write_text(bundle, encoding='utf8')
-    manifest = {'themeVersion': 'R7-installed-7', 'edition': 'public-theme-only', 'startupIncluded': False,
+    manifest = {'themeVersion': 'R7-installed-8', 'edition': 'public-theme-only', 'startupIncluded': False,
                 'wallpaper': 'user-supplied' if wallpaper else 'transparent',
                 'fontLicense': 'SIL OFL 1.1; native/runtime/fonts/OFL.txt',
                 'files': {target.name: {'bytes': target.stat().st_size, 'sha256': hashlib.sha256(target.read_bytes()).hexdigest()}}}

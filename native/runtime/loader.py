@@ -5,7 +5,9 @@ WORKER_STARTED_AT=time.time()
 COVER_TOKEN=None
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-import argparse,ctypes,hashlib,json,os,re,socket,subprocess,sys,threading,tomllib,urllib.request,uuid,xml.etree.ElementTree as ET
+import argparse,base64,ctypes,hashlib,json,os,re,socket,struct,subprocess,sys,threading,tomllib,urllib.request,uuid,xml.etree.ElementTree as ET
+import zlib
+from functools import lru_cache
 from contextlib import contextmanager
 from ctypes import wintypes
 
@@ -227,6 +229,98 @@ def evaluate(session,expression):
         error=response['exceptionDetails'];raise RuntimeError(error.get('exception',{}).get('description',error.get('text','Renderer evaluation failed'))[:500])
     return response.get('result',{}).get('value')
 
+class ShellFileInfo(ctypes.Structure):
+    _fields_ = [('icon', wintypes.HICON), ('index', ctypes.c_int), ('attributes', wintypes.DWORD),
+                ('display_name', wintypes.WCHAR * 260), ('type_name', wintypes.WCHAR * 80)]
+
+
+@lru_cache(maxsize=128)
+def windows_file_icon(extension):
+    """Read a Windows association icon using a synthetic name, never an attachment path."""
+    if not isinstance(extension, str) or not re.fullmatch(r'[a-z0-9_-]{0,24}', extension):
+        return None
+    shell, user, gdi, ole = (ctypes.windll.shell32, ctypes.windll.user32,
+                             ctypes.windll.gdi32, ctypes.windll.ole32)
+    handle = wintypes.HANDLE
+    shell.SHGetFileInfoW.argtypes = [wintypes.LPCWSTR, wintypes.DWORD, ctypes.POINTER(ShellFileInfo),
+                                    wintypes.UINT, wintypes.UINT]
+    shell.SHGetFileInfoW.restype = ctypes.c_size_t
+    user.DestroyIcon.argtypes = [wintypes.HICON]
+    user.DrawIconEx.argtypes = [wintypes.HDC, ctypes.c_int, ctypes.c_int, wintypes.HICON, ctypes.c_int,
+                               ctypes.c_int, wintypes.UINT, handle, wintypes.UINT]
+    gdi.CreateCompatibleDC.argtypes = [wintypes.HDC]
+    gdi.CreateCompatibleDC.restype = wintypes.HDC
+    gdi.CreateDIBSection.argtypes = [wintypes.HDC, ctypes.c_void_p, wintypes.UINT,
+                                    ctypes.POINTER(ctypes.c_void_p), handle, wintypes.DWORD]
+    gdi.CreateDIBSection.restype = handle
+    gdi.SelectObject.argtypes = [wintypes.HDC, handle]
+    gdi.SelectObject.restype = handle
+    gdi.DeleteObject.argtypes = [handle]
+    gdi.DeleteDC.argtypes = [wintypes.HDC]
+    ole.CoInitializeEx.argtypes = [ctypes.c_void_p, wintypes.DWORD]
+    com = ole.CoInitializeEx(None, 2)  # COINIT_APARTMENTTHREADED
+    info = ShellFileInfo()
+    dc = bitmap = previous = None
+    try:
+        name = 'eva-file' + ('.' + extension if extension else '')
+        # FILE_ATTRIBUTE_NORMAL, SHGFI_ICON | SHGFI_USEFILEATTRIBUTES.
+        if not shell.SHGetFileInfoW(name, 0x80, ctypes.byref(info), ctypes.sizeof(info), 0x110) or not info.icon:
+            return None
+        size = 32
+        dc = gdi.CreateCompatibleDC(None)
+        if not dc:
+            return None
+        pixels = ctypes.c_void_p()
+        header = struct.pack('<IiiHHIIiiII', 40, size, -size, 1, 32, 0, 0, 0, 0, 0, 0)
+        bitmap = gdi.CreateDIBSection(dc, header, 0, ctypes.byref(pixels), None, 0)
+        if not bitmap or not pixels.value:
+            return None
+        previous = gdi.SelectObject(dc, bitmap)
+        if not previous or previous == ctypes.c_void_p(-1).value:
+            previous = None
+            return None
+        composites = []
+        byte_count = size * size * 4
+        # Recover transparency for both modern alpha icons and older masked shell icons.
+        for background in (0, 255):
+            gdi.GdiFlush()
+            ctypes.memset(pixels, background, byte_count)
+            if not user.DrawIconEx(dc, 0, 0, info.icon, size, size, 0, None, 3):  # DI_NORMAL
+                return None
+            gdi.GdiFlush()
+            composites.append(ctypes.string_at(pixels, byte_count))
+        black, white = composites
+        rows = bytearray()
+        for y in range(size):
+            rows.append(0)  # PNG scanline, no filter
+            for x in range(size):
+                i = 4 * (y * size + x)
+                alpha = max(0, 255 - max(white[i+c] - black[i+c] for c in range(3)))
+                rows.extend(min(255, round(black[i+c] * 255 / alpha)) if alpha else 0 for c in (2, 1, 0))
+                rows.append(alpha)
+        def chunk(kind, data):
+            return struct.pack('>I', len(data)) + kind + data + struct.pack('>I', zlib.crc32(kind + data))
+        png = (b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('>IIBBBBB', size, size, 8, 6, 0, 0, 0))
+               + chunk(b'IDAT', zlib.compress(rows)) + chunk(b'IEND', b''))
+        return 'data:image/png;base64,' + base64.b64encode(png).decode('ascii')
+    finally:
+        if previous: gdi.SelectObject(dc, previous)
+        if bitmap: gdi.DeleteObject(bitmap)
+        if dc: gdi.DeleteDC(dc)
+        if info.icon: user.DestroyIcon(info.icon)
+        if com >= 0: ole.CoUninitialize()
+
+
+def supply_file_icons(session):
+    requested = evaluate(session, "location.protocol === 'app:' && location.hostname === '-' ? window.__evaTheme?.fileIcons?.() : null")
+    if not isinstance(requested, list):
+        return
+    icons = {ext: windows_file_icon(ext) for ext in requested[:16]
+             if isinstance(ext, str) and re.fullmatch(r'[a-z0-9_-]{0,24}', ext)}
+    if icons:
+        evaluate(session, 'window.__evaTheme?.fileIcons?.('+json.dumps(icons)+')')
+
+
 def load(port,app_pid,cold=True,test=False,cover_token=None):
     theme=bundle('theme.bundle.js');startup=bundle('startup.bundle.js')
     stage('bundles-verified')
@@ -328,6 +422,16 @@ def load(port,app_pid,cold=True,test=False,cover_token=None):
                             logged_complete=True;log('startup-finished',result=stats)
                             state['accepted']=bool(start.get('completed') and stats.get('theme',{}).get('style') and stats.get('inputCount',0)>0 and not stats.get('overlay'))
                             write(ROOT/'installed-validation.json',state);write(STATE,state)
+                if not cover_token or cover_released:
+                    for page,(session,_) in list(connections.items()):
+                        if page.is_closed():
+                            connections.pop(page)
+                            continue
+                        try:
+                            supply_file_icons(session)
+                        except Exception:
+                            # A renderer reload or shell lookup failure leaves the native icon visible.
+                            pass
                 # Pump protocol events without navigating, focusing or reading conversation text.
                 live_page=next((p for p in connections if not p.is_closed()),None)
                 if live_page:live_page.wait_for_timeout(50 if cover_token and not cover_released else 500)

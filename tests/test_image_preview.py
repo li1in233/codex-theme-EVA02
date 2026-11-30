@@ -1,6 +1,7 @@
 """Browser regression checks. Run with existing Playwright and installed Edge."""
 from pathlib import Path
 import importlib.util
+import json
 import unittest
 
 try:
@@ -64,6 +65,31 @@ class ImagePreview(unittest.TestCase):
           tile.append(image,ring);document.body.append(tile); }''', builder.TRANSPARENT_PNG)
         ring = self.page.locator('.composer-attachment-surface[aria-hidden=true]')
         self.assertEqual(ring.evaluate('e=>getComputedStyle(e).backgroundColor'), 'rgba(0, 0, 0, 0)')
+
+    def test_file_card_shows_name_and_windows_icon_without_covering_native_preview(self):
+        self.page.evaluate("""() => {
+          document.body.innerHTML = `<span class="composer-attachment-surface" style="position:relative;display:block;width:122px">
+            <span data-attachment-thumbnail-state="fallback"><svg aria-hidden="true"></svg></span>
+            <span><svg aria-hidden="true"></svg><span class="truncate">测试报告.PDF</span></span>
+            <button class="composer-attachment-surface" aria-label="测试报告.PDF" style="position:absolute;inset:0;background:transparent"></button>
+          </span>`;
+        }""")
+        css = (ROOT / 'native/runtime/theme.css').read_text('utf8')
+        theme = (ROOT / 'native/runtime/theme.js').read_text('utf8')
+        theme = theme.replace('__EVA_CONFIG__', '{}').replace('__EVA_CSS__', json.dumps(css))
+        theme = theme.replace('__EVA_IMAGE_PREVIEW__', 'window.adapter')
+        self.page.evaluate(theme)
+        button = self.page.get_by_role('button', name='测试报告.PDF')
+        self.assertEqual(button.evaluate('e=>getComputedStyle(e).backgroundColor'), 'rgba(0, 0, 0, 0)')
+        self.assertEqual(self.page.evaluate('window.__evaTheme.fileIcons()'), ['pdf'])
+        self.page.evaluate('src=>window.__evaTheme.fileIcons({pdf:src})', builder.TRANSPARENT_PNG)
+        for kind in ('label', 'thumbnail'):
+            self.page.locator(f'[data-eva-file-icon-ready] > [data-eva-file-icon={kind}]').wait_for()
+        self.page.locator('[data-attachment-thumbnail-state]').evaluate("e=>e.dataset.attachmentThumbnailState='loaded'")
+        self.page.locator('[data-eva-file-icon=thumbnail]').wait_for(state='detached')
+        self.assertEqual(self.page.locator('.truncate').inner_text(), '测试报告.PDF')
+        self.page.evaluate('window.__evaTheme.destroy()')
+        self.assertEqual(self.page.locator('[data-eva-file-icon]').count(), 0)
 
     def test_allowed_remote_image_previews_zoom_and_cleanup(self):
         self.placeholder('https://images.example.test/good.png')

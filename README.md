@@ -8,7 +8,7 @@
 
 项目包含工作台主题、启动演出与原生启动器源码，以及安装、升级和资源构建工具。作者：**lilin.**
 
-> **下载与源码**：Windows 用户可从 [Releases 下载 v10.12 完整安装包或更新包](https://github.com/li1in233/codex-theme-EVA02/releases/tag/v10.12)，按下方[安装与使用说明](#下载安装包与使用)体验。Release 安装包包含第三方插画、影视剪辑、声音及合成语音；这些素材不属于 MIT 开源授权范围。Git 源码与浏览器预览不包含上述媒体。素材来源、授权边界与权利人联系渠道见[素材版权与免责声明](#素材版权与免责声明)。
+> **下载与源码**：Windows 用户可从 [Releases 下载 v10.13 完整安装包或更新包](https://github.com/li1in233/codex-theme-EVA02/releases/tag/v10.13)，按下方[安装与使用说明](#下载安装包与使用)体验。Release 安装包包含第三方插画、影视剪辑、声音及合成语音；这些素材不属于 MIT 开源授权范围。Git 源码与浏览器预览不包含上述媒体。素材来源、授权边界与权利人联系渠道见[素材版权与免责声明](#素材版权与免责声明)。
 
 ![不含第三方影视素材的公开主题预览](docs/images/preview.png)
 
@@ -23,6 +23,7 @@
 - **机库会话动效**：选中时底板升起、锁扣合拢、指示灯落定；悬浮只显露机械结构。
 - **完整阅读样式**：覆盖正文、引用、代码、diff、表格、链接、附件、工具执行、审批、菜单、搜索、禁用态与侧面板。
 - **保留原生功能**：围绕现有客户端增强外观，不替换真实会话、输入框、工具和审批流程。
+- **上传文件预览（v10.13）**：发送前的附件卡片显示文件名，优先使用 Windows 文件关联图标。未知类型使用通用文件图标，图片保留实际缩略图。
 - **图片预览修复（v10.12）**：发送前附件缩略图恢复显示；客户端明确允许的 HTTPS 远程图片提供缩略图、点击放大、缩放、适应窗口与 `Esc` 关闭。
 - **动效偏好**：支持跟随系统、开启、关闭；使用 `Ctrl + Alt + E` 打开主题设置。
 
@@ -36,7 +37,7 @@
 - 百分比是阶段加权估计，只有确认工作台可交互后才达到 100%。
 - 个人实装的正常原生播放为 **1920×1080 / 48fps**；透明蜂窝为 **1080p60**；解码失败有 **960×540 / 24fps** 的应急帧路径。
 
-Git 源码保留上述实现代码，不含影视和声音资源；[Release 安装包](https://github.com/li1in233/codex-theme-EVA02/releases/tag/v10.12)包含已构建的启动演出与素材。
+Git 源码保留上述实现代码，不含影视和声音资源；[Release 安装包](https://github.com/li1in233/codex-theme-EVA02/releases/tag/v10.13)包含已构建的启动演出与素材。
 
 ### 原生启动与维护
 
@@ -78,12 +79,12 @@ Git 源码保留上述实现代码，不含影视和声音资源；[Release 安�
 
 ### 下载哪个文件
 
-在 [v10.12 Release 的 Assets 区域](https://github.com/li1in233/codex-theme-EVA02/releases/tag/v10.12)下载：
+在 [v10.13 Release 的 Assets 区域](https://github.com/li1in233/codex-theme-EVA02/releases/tag/v10.13)下载：
 
 | 文件 | 用途 |
 | --- | --- |
-| `CodexEVA-v10.12-crosspc-win-x64.zip` | **首次安装、更换电脑或没有现有 EVA 安装时选这个**；包含独立运行时、主题、启动演出及素材 |
-| `CodexEVA-v10.12-update.zip` | 已安装 **v10.1–v10.12** 的原生 EVA 项目使用；约 224.64 MB，不适合首次安装 |
+| `CodexEVA-v10.13-crosspc-win-x64.zip` | **首次安装、更换电脑或没有现有 EVA 安装时选这个**；包含独立运行时、主题、启动演出及素材 |
+| `CodexEVA-v10.13-update.zip` | 已安装 **v10.1–v10.13** 的原生 EVA 项目使用；约 224.64 MB，不适合首次安装 |
 | `SHA256SUMS.txt` | 两个 ZIP 的 SHA-256 校验值 |
 
 完整包与更新包按需选一个即可。GitHub 自动生成的 `Source code (zip)` / `Source code (tar.gz)` 是源码，不能替代安装包。
@@ -91,7 +92,7 @@ Git 源码保留上述实现代码，不含影视和声音资源；[Release 安�
 可用 PowerShell 核对下载文件，与 `SHA256SUMS.txt` 中对应的完整哈希比较：
 
 ```powershell
-Get-FileHash -Algorithm SHA256 -LiteralPath ".\CodexEVA-v10.12-crosspc-win-x64.zip"
+Get-FileHash -Algorithm SHA256 -LiteralPath ".\CodexEVA-v10.13-crosspc-win-x64.zip"
 ```
 
 ### 首次安装
@@ -120,7 +121,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Install.ps1 -TargetDir
 
 ### 已有版本升级
 
-1. 确认已安装 v10.1–v10.12，下载更新包并解压到**单独的普通文件夹**，保留 `payload` 子目录。
+1. 确认已安装 v10.1–v10.13，下载更新包并解压到**单独的普通文件夹**，保留 `payload` 子目录。
 2. 正常退出 Codex，再双击 **`Update.cmd`**；默认查找 `D:\Apps\CodexEVA`、`H:\Apps\CodexEVA` 的已安装项目。
 3. 自定义路径用 `Update.cmd -TargetDirectory "你的实际安装目录"`；仅校验用 `Update.cmd -CheckOnly`。目标应是实际安装目录，不能指向先前的安装包解压目录。
 4. 更新器检查安装文件，先备份，失败时回滚。成功后仍从原来的 Codex EVA 入口启动。备份默认放在 `H:\Archives\CodexEVA\updates`，没有 H 盘时放在安装目录的 `backups`。
@@ -204,11 +205,11 @@ tests/                   公开构建与图片预览回归检查
 
 ## 版本与兼容性
 
-源码来自个人实装 **v10.12**：工作台 **R7-installed-7**，启动 **S4-C3-1.5s-installed-10.10**。这些是不同组件的版本号。宣传片显示的 **v1.0.0** 是展示编号。
+源码来自个人实装 **v10.13**：工作台 **R7-installed-8**，启动 **S4-C3-1.5s-installed-10.10**。这些是不同组件的版本号。宣传片显示的 **v1.0.0** 是展示编号。
 
 原生实现的个人验证基线为 **Windows x64 + Codex `26.1120.6357.0`**。公开版重新整理了资源路径、预览入口与发布边界；个人实装的验收记录不能替代公开版在其他客户端或其他电脑上的验证。
 
-v10.12 已在本机 Codex `26.1120.6357.0` 验证发送前附件与远程图片预览；6 项构建和浏览器回归检查通过。[Releases](https://github.com/li1in233/codex-theme-EVA02/releases/tag/v10.12)提供已构建的完整包与更新包；未在第二台实体电脑验收，不同客户端版本、多显示器与 DPI 切换不作兼容保证。
+v10.13 已在本机 Codex `26.1120.6357.0` 验证 19 个发送前附件样本，覆盖文档、压缩包、代码、音视频、图片、未知扩展名和长中文文件名。[Releases](https://github.com/li1in233/codex-theme-EVA02/releases/tag/v10.13)提供已构建的完整包与更新包；未在第二台实体电脑验收，不同客户端版本、多显示器与 DPI 切换不作兼容保证。
 
 ## 素材版权与免责声明
 
